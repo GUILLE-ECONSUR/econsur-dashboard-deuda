@@ -21,5 +21,11 @@ Reemplazar los Excel en `data/raw/` (no dejar dos cortes del mismo año, porque 
 - **Ajuste:** UCP = CER; DLK, o USD con pago en pesos = dólar linked; USD extranjera = dólar.
 - **Plazo:** vencimiento menos fecha de colocación, en días corridos. Promedios ponderados por VE.
 - **TEM implícita:** solo tasa fija capitalizable: (pago final / precio)^(30 / días 30/360) - 1. Es una estimación, no la tasa de corte oficial.
-- **Vencimientos:** VN original de operaciones desde 2025. No equivale al stock ni al pago final.
+- **Series BCRA** (API v4.0, se consultan en el servidor y se renuevan cada hora): CER (30), A3500 (5), TAMAR (44).
+- **Fijas capitalizables (LECAP/BONCAP):** VN x (1+TEM)^meses 30/360 desde la emisión.
+- **CER:** VN x CER(vto - 10 hábiles) / CER(emisión - 10 hábiles). **Dólar linked:** A3500 a 3 hábiles.
+- **TAMAR:** TEM = (1 + (promedio TNA + margen) x 32/365)^(365/32/12) - 1. **Duales:** la alternativa de mayor valor.
+- **Cupones:** BONAR mensual; BONTE semestral (supuesto). Step-up y variables: solo capital.
+- **Neto:** se restan los flujos del instrumento dado de baja en cada conversión.
+- Fechas hábiles de lunes a viernes, sin feriados. Son estimaciones: validar contra las resoluciones de cada emisión.
 - La comparación 2025/2026 es de 12 contra 11 meses.

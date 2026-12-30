@@ -18,7 +18,7 @@ export function csv(nombre: string, rows: Row[]) {
   bajar(`${nombre}.csv`, URL.createObjectURL(new Blob(['\ufeff' + txt], { type: 'text/csv' })));
 }
 
-export function Chart({ title, data, keys, x = 'name', horizontal = false, unit }: { title: string; data: Row[]; keys: string[]; x?: string; horizontal?: boolean; unit: string }) {
+export function Chart({ title, data, keys, x = 'name', horizontal = false, unit, agrupado = false }: { title: string; data: Row[]; keys: string[]; x?: string; horizontal?: boolean; unit: string; agrupado?: boolean }) {
   const ref = useRef<HTMLDivElement>(null);
   const png = () => {
     const svg = ref.current?.querySelector('svg.recharts-surface'); if (!svg) return;
@@ -48,12 +48,12 @@ export function Chart({ title, data, keys, x = 'name', horizontal = false, unit 
         <span><button onClick={png}>PNG</button><button onClick={() => csv(title, data)}>CSV</button></span></header>
       {!data.length ? <p>Sin datos para esta selección.</p> : <div ref={ref}>
         <ResponsiveContainer width="100%" height={horizontal ? Math.max(220, data.length * 30) : 300}>
-          <BarChart data={data} layout={horizontal ? 'vertical' : 'horizontal'}>
+          <BarChart stackOffset="sign" data={data} layout={horizontal ? 'vertical' : 'horizontal'}>
             <CartesianGrid stroke="#d9d9d9" />
             {cat}
             <YAxis {...(horizontal ? { type: 'category' as const, dataKey: x, width: 140 } : { width: 80, tickFormatter: (v: number) => fmt(v) })} fontSize={11} />
             <Tooltip formatter={(v: any) => fmt(v, 2)} />
-            {keys.map((k, i) => <Bar key={k} dataKey={k} stackId="a" fill={COLORS[i % COLORS.length]} isAnimationActive={false} />)}
+            {keys.map((k, i) => <Bar key={k} dataKey={k} stackId={agrupado ? undefined : 'a'} fill={COLORS[i % COLORS.length]} isAnimationActive={false} />)}
           </BarChart>
         </ResponsiveContainer></div>}
       {keys.length > 1 && <div className="leyenda">{keys.map((k, i) => <span key={k}><i style={{ background: COLORS[i % COLORS.length] }} />{k}</span>)}</div>}

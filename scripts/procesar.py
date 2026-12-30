@@ -46,7 +46,11 @@ for f in sorted(glob.glob('data/raw/*.xlsx')):
                 d360=lambda a,b:(b.year-a.year)*360+(b.month-a.month)*30+min(b.day,30)-min(a.day,30)
                 pago=1000*(1+tem/100)**(d360(emi,vto)/30)
                 tir=round(((pago/precio)**(30/d360(fecha,vto))-1)*100,3) if d360(fecha,vto)>0 else None
-            ops.append(dict(fecha=fecha.date().isoformat(), anio=fecha.year, operacion=op, segmento=seg, especie=n,
+            cl=' '.join(cup.split())
+            tna=re.search(r'(?:T\.N\.A\.?|Tasa No\w+ anual)\s*([\d,]+)\s*%',cl)
+            dual=re.search(r'de ([\d,]+)% \(tasa fija\)',cl) or re.search(r'([\d,]+)% [óo] TAMAR',n)
+            ops.append(dict(tna=float(tna[1].replace(',','.')) if tna else None, frecuencia=1 if 'mensual' in cl.lower() else 6,
+              tem_dual=float(dual[1].replace(',','.')) if dual else None, fecha=fecha.date().isoformat(), anio=fecha.year, operacion=op, segmento=seg, especie=n,
               instrumento=inst, tasa=tasa, ajuste=ajuste, moneda={'ARP':'Pesos','UCP':'Pesos CER','USD':'US$','DLK':'US$ (DLK)'}[r[6]],
               unidad='US$' if r[6] in ('USD','DLK') else '$', emision=emi.date().isoformat(), vencimiento=vto.date().isoformat(),
               plazo=dias, vn=vn, ve=num(r[9]) if prim else None, precio=precio, tem=tem, tem_implicita=tir,
