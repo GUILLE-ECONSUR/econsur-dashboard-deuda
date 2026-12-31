@@ -1,9 +1,8 @@
 [
-{"especie":"LELINK/U$D/15-01-2027","vn":1373,"fuente":"Informe @Mar71nDLF: canjes 25/11 y 11/12"},
-{"especie":"LELINK/U$D/29-01-2027","vn":2000,"fuente":"Informe @Mar71nDLF: canje 25/11"},
-{"especie":"BONTE/U$S/30-06-2027 - Paga en pesos","vn":612,"fuente":"Informe @Mar71nDLF (TZV27)"},
-{"especie":"BONCAP/$/30-04-2027","vn":1584225,"fuente":"Informe @Mar71nDLF: canje de octubre"},
-{"especie":"BONCAP/$/31-05-2027","vn":7295842,"fuente":"Informe (octubre: 1.682.591) y Excel abril-junio (5.613.251)"},
-{"especie":"BONCAP/$/15-01-2027","vn":5613251,"fuente":"Excel, canjes abril-junio (no figura en el informe)"},
-{"especie":"BONCAP/$/30-06-2027","vn":13122525,"fuente":"Excel, canje 25/11 (monto no figura en el informe)"}
+{"especie":"BONCAP/$/30-04-2027","vn":17863200,"fuente":"@fegarciam (17,9 B) y canje 29/12"},
+{"especie":"BONCAP/$/31-05-2027","vn":7295842,"fuente":"@fegarciam (7,3 B)"},
+{"especie":"BONCAP/$/30-06-2027","vn":21720279,"fuente":"@fegarciam (21,7 B)"},
+{"especie":"LELINK/U$D/15-01-2027","vn":1373,"fuente":"@Mar71nDLF: canjes 25/11 y 11/12"},
+{"especie":"LELINK/U$D/29-01-2027","vn":2000,"fuente":"@Mar71nDLF: canje 25/11"},
+{"especie":"BONTE/U$S/30-06-2027 - Paga en pesos","vn":612,"fuente":"@Mar71nDLF (TZV27)"}
 ]

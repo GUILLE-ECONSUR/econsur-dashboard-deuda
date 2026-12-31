@@ -75,7 +75,7 @@ export function calcular(ops: Op[], s: Series, p: Supuestos) {
     if (o.baja && o.vn_baja) {
       // si el nombre de la baja no coincide, se busca por vencimiento y familia
       const t = porNombre.get(o.baja) ?? ops.find(x => x.vencimiento === o.vto_baja && clave(x.especie) === clave(o.baja));
-      if (t) res.push(...flujos(t, o.vn_baja, -1, s, p).map(f => ({ ...f, especie: t.especie })));
+      if (t) res.push(...flujos(t, o.vn_baja, -1, s, p).map(f => ({ ...f, especie: t.especie, operacion: o.operacion })));
     }
     return res;
   });

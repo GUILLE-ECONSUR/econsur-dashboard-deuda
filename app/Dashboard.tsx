@@ -1,14 +1,15 @@
 'use client';
 import { useMemo, useState } from 'react';
 import raw from '../data/operaciones.json';
+import POST from '../data/posteriores.json';
 import BCRA from '../data/tenencia_bcra.json';
 import { Chart, Table, fmt, Row } from './ui';
 import type { Series } from '../lib/bcra';
 import { calcular, Flujo, Supuestos } from '../lib/flujos';
 
 const OPS = raw as Row[];
-// Canje posterior al corte de los Excel (RC 72/2026); monto estimado por @Mar71nDLF
-const EXTRA = OPS.filter(o => o.especie === 'LELINK/U$D/15-01-2027' && o.operacion === 'Otra operación').slice(0, 1).map(o => ({ ...o, fecha: '2026-12-11', vn: 373 }));
+// Operaciones posteriores al corte de los Excel (RC 72/2026, A3 #14.885, aviso ByMA 29/12/2026)
+const EXTRA: Row[] = (POST as Row[]).map(({ base, ...x }) => ({ ...OPS.find(o => o.especie === base), baja: null, vn_baja: null, ...x }));
 const TABS = ['Dashboard general', 'Por instrumento', 'Por fecha', 'Tasas', 'Canjes', 'Vencimientos 2027-2028', 'Detalle'];
 const uniq = (a: Row[], k: string) => [...new Set(a.map(o => o[k]))].sort();
 const sum = (a: Row[], k: string) => a.reduce((s, o) => s + (o[k] ?? 0), 0);
@@ -120,6 +121,7 @@ export default function Dashboard({ series, hoy }: { series: Series; hoy: string
           {canjeChart('VN entregado')}{canjeChart('VN dado de baja')}
           <Table title="Resultado por fecha" rows={canjes.map(({ name, ...r }) => ({ Fecha: name, ...r }))} />
           <Table title="Instrumentos entregados y dados de baja" rows={conv.map(o => ({ Fecha: o.fecha, Entregado: o.especie, 'VN entregado': o.vn, 'Dado de baja': o.baja, 'VN baja': o.vn_baja }))} />
+          <Table title="Posteriores al corte: A3, ByMA y boletín (millones)" rows={(POST as Row[]).map(o => ({ Fecha: o.fecha, Tipo: o.operacion, Especie: o.base, 'VN alta': o.vn, 'Dado de baja': o.baja ?? '', 'VN baja': o.vn_baja ?? 0 }))} />
           <Table title="Otras operaciones (no suman en colocaciones)" rows={detalle(base.filter(o => o.operacion === 'Otra operación'))} />
         </>}
         {tab === 5 && <>

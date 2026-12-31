@@ -1,0 +1,7 @@
+[
+{"base":"LELINK/U$D/15-01-2027","fecha":"2026-12-11","operacion":"Otra operación","vn":373},
+{"base":"BONCAP/$/30-04-2027","fecha":"2026-12-29","operacion":"Otra operación","vn":8684773,"baja":"BONCAP/$/15-01-2027","vn_baja":7164196,"vto_baja":"2027-01-15"},
+{"base":"LECAP/$/29-01-2027","fecha":"2026-12-29","operacion":"Otra operación","vn":0,"baja":"LECAP/$/29-01-2027","vn_baja":1025183,"vto_baja":"2027-01-29"},
+{"base":"BONCAP/$/15-01-2027","fecha":"2026-12-29","operacion":"Ajuste a VN listado","vn":27510},
+{"base":"BONCAP/$/30-04-2027","fecha":"2026-12-29","operacion":"Ajuste a VN listado","vn":307697}
+]
