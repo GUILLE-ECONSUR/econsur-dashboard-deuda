@@ -1,11 +1,14 @@
 'use client';
 import { useMemo, useState } from 'react';
 import raw from '../data/operaciones.json';
+import BCRA from '../data/tenencia_bcra.json';
 import { Chart, Table, fmt, Row } from './ui';
 import type { Series } from '../lib/bcra';
 import { calcular, Flujo, Supuestos } from '../lib/flujos';
 
 const OPS = raw as Row[];
+// Canje posterior al corte de los Excel (RC 72/2026); monto estimado por @Mar71nDLF
+const EXTRA = OPS.filter(o => o.especie === 'LELINK/U$D/15-01-2027' && o.operacion === 'Otra operación').slice(0, 1).map(o => ({ ...o, fecha: '2026-12-11', vn: 373 }));
 const TABS = ['Dashboard general', 'Por instrumento', 'Por fecha', 'Tasas', 'Canjes', 'Vencimientos 2027-2028', 'Detalle'];
 const uniq = (a: Row[], k: string) => [...new Set(a.map(o => o[k]))].sort();
 const sum = (a: Row[], k: string) => a.reduce((s, o) => s + (o[k] ?? 0), 0);
@@ -29,8 +32,10 @@ const COMP = ['capital', 'ajuste', 'interes'] as const;
 
 export default function Dashboard({ series, hoy }: { series: Series; hoy: string }) {
   const [sup, setSup] = useState<Supuestos>({ infl: 0, deva: 0, tamar: null });
-  const flujos = useMemo(() => calcular(OPS, series, sup), [series, sup]);
+  const flujos = useMemo(() => calcular([...OPS, ...EXTRA], series, sup), [series, sup]);
   const [tab, setTab] = useState(0);
+  const [otras, setOtras] = useState('Incluir');
+  const [tenedor, setTenedor] = useState('Total');
   const [anio, setAnio] = useState('2026'), [unidad, setUnidad] = useState('$'), [seg, setSeg] = useState('Todos');
   const [inst, setInst] = useState('LECAP'), [fecha, setFecha] = useState(''), [q, setQ] = useState(''), [tipo, setTipo] = useState('Todas');
 
@@ -49,7 +54,10 @@ export default function Dashboard({ series, hoy }: { series: Series; hoy: string
   const conv$ = (f: Flujo, v: number) => Math.round(unidad === '$' ? v : v / f.tc);
   const enUnidad = (f: Flujo) => ({ ...f, capital: conv$(f, f.capital), ajuste: conv$(f, f.ajuste), interes: conv$(f, f.interes), total: conv$(f, f.total) });
   const todos = (series.a3500.length || unidad === '$' ? flujos : []).map(enUnidad);
-  const v2728 = todos.filter(f => /^202[78]/.test(f.fecha));
+  const parteBCRA = (especie: string) => Math.min(1, (BCRA.find(b => b.especie === especie)?.vn ?? 0) / (sum(todos.filter(f => f.especie === especie), 'vn') || 1));
+  const escalar = (f: Flujo) => { const p = parteBCRA(f.especie), k = tenedor.startsWith('Solo') ? p : 1 - p; return { ...f, vn: f.vn * k, capital: f.capital * k, ajuste: f.ajuste * k, interes: f.interes * k, total: f.total * k }; };
+  const en2728 = todos.filter(f => /^202[78]/.test(f.fecha));
+  const v2728 = tenedor === 'Total' ? en2728.filter(f => otras === 'Incluir' || f.baja || f.operacion !== 'Otra operación') : en2728.map(escalar).filter(f => f.total || f.vn);
   const prox = todos.filter(f => f.fecha > hoy);
   const periodo = (a: Row[], n: number) => Object.entries(grupo(a, f => f.fecha.slice(0, n))).sort();
   const bvn = (a: Row[]) => periodo(a, 7).map(([name, g]) => ({ name, Bruto: sum(g.filter(f => !f.baja), 'total'), 'Baja por conversión': -sum(g.filter(f => f.baja), 'total'), Neto: sum(g, 'total') }));
@@ -115,7 +123,7 @@ export default function Dashboard({ series, hoy }: { series: Series; hoy: string
           <Table title="Otras operaciones (no suman en colocaciones)" rows={detalle(base.filter(o => o.operacion === 'Otra operación'))} />
         </>}
         {tab === 5 && <>
-          <div className="filtros ancho">{([['infl', 'Inflación mensual %'], ['deva', 'Devaluación mensual %'], ['tamar', 'TAMAR TNA futura %']] as const).map(([k, l]) =>
+          <div className="filtros ancho"><Select label="Tenedor" value={tenedor} set={setTenedor} options={['Total', 'Sin BCRA (estimado)', 'Solo BCRA (estimado)']} />{tenedor === 'Total' && <Select label="Otras operaciones (incluye canjes con el BCRA)" value={otras} set={setOtras} options={['Incluir', 'Excluir']} />}{([['infl', 'Inflación mensual %'], ['deva', 'Devaluación mensual %'], ['tamar', 'TAMAR TNA futura %']] as const).map(([k, l]) =>
             <label key={k}>{l}<input type="number" step="0.1" placeholder={k === 'tamar' ? 'última' : '0'} onChange={e => setSup({ ...sup, [k]: e.target.value === '' ? (k === 'tamar' ? null : 0) : Number(e.target.value) })} /></label>)}</div>
           <p className="ancho nota">Flujos estimados de operaciones desde 2025, netos de bajas por conversión. Con supuestos en cero, CER y tipo de cambio quedan en el último dato del BCRA. No incluye emisiones previas sin operaciones en el período, recompras ni cupones step-up o variables.</p>
           <div className="kpis ancho">{Object.entries({ ...componentes(v2728), 'Total neto 2027-2028': sum(v2728, 'total') }).map(([t, v]) => <div key={t}><span>{t} ({u})</span><b>{fmt(v)}</b></div>)}</div>
@@ -124,6 +132,7 @@ export default function Dashboard({ series, hoy }: { series: Series; hoy: string
           <Chart title="Neto mensual por instrumento" unit={u} data={pivot(v2728, mes2, 'instrumento', 'total')} keys={uniq(v2728, 'instrumento')} />
           <Chart title="Composición por moneda de origen" unit={u} data={pivot(v2728, f => f.fecha.slice(0, 4), 'moneda', 'total')} keys={uniq(v2728, 'moneda')} />
           <Table title="Pagos por especie y fecha" rows={Object.entries(grupo(v2728, f => `${f.fecha}|${f.especie}`)).sort().map(([k, g]) => ({ Fecha: k.split('|')[0], Especie: k.split('|')[1], 'VN colocado': sum(g.filter(f => !f.baja), 'vn'), 'VN baja': -sum(g.filter(f => f.baja), 'vn'), ...componentes(g), 'Pago neto': sum(g, 'total') }))} />
+          <Table title="Tenencia estimada del BCRA (VN, millones; supone que no vendió)" rows={BCRA.map(b => ({ Especie: b.especie, 'VN estimado': b.vn, Fuente: b.fuente }))} />
           <Table title="Resumen mensual" rows={bvn(v2728).map(({ name, ...x }) => ({ Mes: name, ...x }))} />
         </>}
         {tab === 6 && <>

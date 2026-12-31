@@ -1,7 +1,7 @@
 import type { Serie, Series } from './bcra';
 type Op = Record<string, any>;
 export type Supuestos = { infl: number; deva: number; tamar: number | null };
-export type Flujo = { fecha: string; especie: string; instrumento: string; moneda: string; baja: boolean; vn: number; capital: number; ajuste: number; interes: number; total: number; tc: number };
+export type Flujo = { fecha: string; especie: string; instrumento: string; moneda: string; baja: boolean; operacion: string; vn: number; capital: number; ajuste: number; interes: number; total: number; tc: number };
 
 const ms = 864e5;
 const iso = (d: Date) => d.toISOString().slice(0, 10);
@@ -51,7 +51,7 @@ function flujos(o: Op, vn: number, signo: 1 | -1, s: Series, p: Supuestos): Fluj
   else if (o.tasa === 'TAMAR') ki = (1 + temTamar(s, o, p)) ** meses;
   else if (o.tem) ki = (1 + o.tem / 100) ** meses;
 
-  const info = { especie: o.especie, instrumento: o.instrumento, moneda: o.moneda, baja: signo < 0 };
+  const info = { especie: o.especie, instrumento: o.instrumento, moneda: o.moneda, baja: signo < 0, operacion: o.operacion };
   const flujo = (fecha: string, v: number, capital: number, ajuste: number, interes: number): Flujo => ({ ...info, fecha, vn: v, capital, ajuste, interes, total: capital + ajuste + interes, tc: tc(fecha) });
   const res = [flujo(vto, vn * signo, base, base * (ka - 1), base * (ki - 1))];
   if (o.tna) { // cupones periódicos

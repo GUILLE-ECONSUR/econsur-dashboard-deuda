@@ -26,6 +26,9 @@ Reemplazar los Excel en `data/raw/` (no dejar dos cortes del mismo año, porque 
 - **CER:** VN x CER(vto - 10 hábiles) / CER(emisión - 10 hábiles). **Dólar linked:** A3500 a 3 hábiles.
 - **TAMAR:** TEM = (1 + (promedio TNA + margen) x 32/365)^(365/32/12) - 1. **Duales:** la alternativa de mayor valor.
 - **Cupones:** BONAR mensual; BONTE semestral (supuesto). Step-up y variables: solo capital.
+- **Otras operaciones:** selector en Vencimientos para incluirlas o excluirlas. Incluyen canjes con el BCRA (p. ej. RC 18, 24, 33 y 67 de 2026). La RC 72/2026 (liquidada el 11/12) es posterior al corte y no está en los datos.
+- **Tenedor:** `data/tenencia_bcra.json` estima lo recibido por el BCRA en canjes, sin descontar ventas en el secundario. No cambia la deuda total del Tesoro, solo quién la tendría.
+- **Posterior al corte:** se suma en Vencimientos el canje del 11/12/2026 (D15E7, US$373 M, estimación de @Mar71nDLF). Quitar `EXTRA` si un Excel nuevo ya lo trae.
 - **Neto:** se restan los flujos del instrumento dado de baja en cada conversión.
 - Fechas hábiles de lunes a viernes, sin feriados. Son estimaciones: validar contra las resoluciones de cada emisión.
 - La comparación 2025/2026 es de 12 contra 11 meses.
